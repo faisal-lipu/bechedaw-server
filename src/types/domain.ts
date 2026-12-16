@@ -56,6 +56,7 @@ export interface ListingDocument {
   status: ListingStatus;
   isFeatured: boolean;
   views: number;
+  isDeleted?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -74,6 +75,13 @@ export interface OrderDocument {
     street: string;
     city: string;
     postalCode?: string;
+  };
+  listingSnapshot?: {
+    title: string;
+    image: string;
+    price: number;
+    condition: ListingCondition;
+    location: string;
   };
   createdAt: Date;
   updatedAt: Date;
