@@ -6,9 +6,15 @@ import { toNodeHandler } from 'better-auth/node';
 import { auth } from './config/auth.js';
 import { connectToDatabase, getCollections } from './config/db.js';
 import { env } from './config/env.js';
-import { verifyAuth } from './middlewares/auth.middleware.js';
 import { asyncHandler } from './middlewares/asyncHandler.js';
+import { verifyAuth } from './middlewares/auth.middleware.js';
+import { categoriesRoutes } from './modules/categories/categories.routes.js';
+import { adminListingsRoutes, listingsRoutes } from './modules/listings/listings.routes.js';
+import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { sellerApplicationsRoutes } from './modules/sellerApplications/sellerApplications.routes.js';
+import { adminUsersRoutes, usersRoutes } from './modules/users/users.routes.js';
 import { sendError, sendSuccess } from './utils/apiResponse.js';
+import { AppError } from './utils/appError.js';
 import { buildUserIdFilter } from './utils/objectId.js';
 
 const app: Application = express();
@@ -95,19 +101,32 @@ app.get(
   }),
 );
 
+// Marketplace Feature Modules
+app.use('/api/categories', categoriesRoutes);
+app.use('/api/listings', listingsRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/seller-applications', sellerApplicationsRoutes);
+app.use('/api/notifications', notificationsRoutes);
+
+// Admin Moderation Modules
+app.use('/api/admin/listings', adminListingsRoutes);
+app.use('/api/admin', adminUsersRoutes);
+
 app.use((req: Request, res: Response) => {
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
+  return sendError(res, 404, `Route not found: ${req.method} ${req.originalUrl}`);
 });
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof AppError) {
+    return sendError(res, err.statusCode, err.message);
+  }
+
   console.error('[Server Error]:', err);
-  res.status(500).json({
-    success: false,
-    message: env.nodeEnv === 'production' ? 'Internal server error' : err.message,
-  });
+  return sendError(
+    res,
+    500,
+    env.nodeEnv === 'production' ? 'Internal server error' : err.message,
+  );
 });
 
 export default app;
