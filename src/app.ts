@@ -8,9 +8,14 @@ import { connectToDatabase, getCollections } from './config/db.js';
 import { env } from './config/env.js';
 import { asyncHandler } from './middlewares/asyncHandler.js';
 import { verifyAuth } from './middlewares/auth.middleware.js';
+import { aiRoutes } from './modules/ai/ai.routes.js';
+import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { categoriesRoutes } from './modules/categories/categories.routes.js';
 import { adminListingsRoutes, listingsRoutes } from './modules/listings/listings.routes.js';
 import { notificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { adminOrdersRoutes, ordersRoutes } from './modules/orders/orders.routes.js';
+import { adminTransactionsRoutes, paymentsRoutes } from './modules/payments/payments.routes.js';
+import { adminReviewsRoutes, reviewsRoutes } from './modules/reviews/reviews.routes.js';
 import { sellerApplicationsRoutes } from './modules/sellerApplications/sellerApplications.routes.js';
 import { adminUsersRoutes, usersRoutes } from './modules/users/users.routes.js';
 import { sendError, sendSuccess } from './utils/apiResponse.js';
@@ -43,6 +48,16 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
 
+// Health check works even before database middleware so deployment probes succeed
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Bechedaw.com API server is running',
+    environment: env.nodeEnv,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Ensure MongoDB connection is established before handling API or auth requests (serverless-safe).
 app.use('/api', async (_req: Request, res: Response, next: NextFunction) => {
   try {
@@ -59,15 +74,6 @@ app.all('/api/auth/*', toNodeHandler(auth));
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
-
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: 'Bechedaw.com API server is running',
-    environment: env.nodeEnv,
-    timestamp: new Date().toISOString(),
-  });
-});
 
 app.get(
   '/api/me',
@@ -107,9 +113,17 @@ app.use('/api/listings', listingsRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/seller-applications', sellerApplicationsRoutes);
 app.use('/api/notifications', notificationsRoutes);
+app.use('/api/orders', ordersRoutes);
+app.use('/api/payments', paymentsRoutes);
+app.use('/api/reviews', reviewsRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Admin Moderation Modules
 app.use('/api/admin/listings', adminListingsRoutes);
+app.use('/api/admin/orders', adminOrdersRoutes);
+app.use('/api/admin/transactions', adminTransactionsRoutes);
+app.use('/api/admin/reviews', adminReviewsRoutes);
 app.use('/api/admin', adminUsersRoutes);
 
 app.use((req: Request, res: Response) => {
