@@ -1,6 +1,7 @@
 {
   "name": "bechedaw-server",
   "version": "1.0.0",
+  "type": "module",
   "description": "Backend API for Bechedaw.com - Community Buy & Sell Marketplace for Pre-Owned Goods",
   "main": "dist/server.js",
   "scripts": {
@@ -19,12 +20,16 @@
   ],
   "license": "ISC",
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.30",
+    "better-auth": "^1.7.30",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.1.0",
+    "jose": "^6.3.1",
+    "mongodb": "^7.10.1",
     "morgan": "^1.10.0",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
