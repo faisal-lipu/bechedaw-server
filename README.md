@@ -13,11 +13,11 @@ Modular Express.js + TypeScript + MongoDB backend powering **Bechedaw.com** — 
   - Role-based signup (`Buy` -> active `user`, `I want to Sell` -> `seller` with `pending` status) and password strength enforcement.
   - JWKS-verified JWT Bearer middleware (`verifyAuth`, `requireRole`, `requireApprovedSeller`).
 - **Modular Marketplace APIs:**
-  - `categories`, `listings` (MongoDB regex search, filters, sorting, pagination, soft-delete order safety, price-drop alerts), `users` (profile, wishlist, admin ban/promote), `sellerApplications`, `orders`, `payments` (SSLCommerz init + server-side validation + IPN), `reviews` (1 verified review per delivered order), and `notifications`.
+  - `categories`, `listings` (MongoDB regex search, filters, sorting, pagination, soft-delete order safety, price-drop alerts), `users` (profile, wishlist, admin ban/promote), `sellerApplications`, `orders`, `payments` (Stripe Checkout & SSLCommerz init + server-side verification), `reviews` (1 verified review per delivered order), and `notifications`.
 - **MongoDB Aggregation Analytics (`/api/analytics/*`):**
   - Backend pipelines using `$match`, `$group`, `$lookup`, `$sort`, and `$project` for User, Seller, and Admin dashboards.
 - **Bechedaw Assistant (`/api/ai/chat`):**
-  - Server-side Google Gemini API (`@google/genai` with `gemini-4-hydrogen`) grounded strictly on live public catalog data.
+  - Server-side Google Gemini API (`@google/genai`) grounded strictly on live public catalog data.
 
 ---
 
@@ -36,14 +36,14 @@ Modular Express.js + TypeScript + MongoDB backend powering **Bechedaw.com** — 
 
 - `express`, `cors`, `helmet`, `morgan`, `dotenv`, `zod`
 - `mongodb`, `better-auth`, `@better-auth/mongo-adapter`, `jose`
-- `@google/genai`
+- `stripe`, `@google/genai`
 - `typescript`, `tsx`
 
 ---
 
 ## Local Setup & Seeding
 
-1. Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `BETTER_AUTH_SECRET`, `GEMINI_API_KEY`, and `SSLCOMMERZ_STORE_ID` / `SSLCOMMERZ_STORE_PASSWORD`.
+1. Copy `.env.example` to `.env` and fill in `MONGODB_URI`, `BETTER_AUTH_SECRET`, `GEMINI_API_KEY`, and `STRIPE_SECRET_KEY` (or `SSLCOMMERZ_STORE_ID` / `SSLCOMMERZ_STORE_PASSWORD`).
 2. Install & seed demo data:
    ```bash
    npm install

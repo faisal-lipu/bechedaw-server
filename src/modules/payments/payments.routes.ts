@@ -6,14 +6,25 @@ import { initPaymentSchema } from './payments.validation.js';
 
 const router = Router();
 
+router.get('/methods', paymentsController.getMethods);
+
+// Stripe Checkout routes
+router.post(
+  '/stripe/init',
+  verifyAuth,
+  validateBody(initPaymentSchema),
+  paymentsController.initStripe,
+);
+router.get('/stripe/success', paymentsController.stripeSuccess);
+router.get('/stripe/cancel', paymentsController.stripeCancel);
+
+// SSLCommerz routes
 router.post(
   '/sslcommerz/init',
   verifyAuth,
   validateBody(initPaymentSchema),
   paymentsController.initSslCommerz,
 );
-
-// Gateway callbacks (POST from SSLCommerz + GET fallback)
 router.post('/sslcommerz/success', paymentsController.sslCommerzSuccess);
 router.get('/sslcommerz/success', paymentsController.sslCommerzSuccess);
 router.post('/sslcommerz/fail', paymentsController.sslCommerzFail);
