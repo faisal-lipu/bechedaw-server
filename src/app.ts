@@ -49,6 +49,16 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
 
+// Root & health check endpoints so deployment probes and landing requests return 200 OK
+app.get('/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Bechedaw.com API server is running',
+    health: '/api/health',
+    environment: env.nodeEnv,
+  });
+});
+
 // Health check works even before database middleware so deployment probes succeed
 app.get('/api/health', (_req: Request, res: Response) => {
   res.status(200).json({
