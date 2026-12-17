@@ -181,35 +181,48 @@ ${JSON.stringify(
 USER_MESSAGE:
 ${input.message}`;
 
-  try {
-    const client = new GoogleGenAI({ apiKey: env.geminiApiKey });
-    const interaction = await client.interactions.create({
-      model: 'gemini-4-hydrogen',
-      system_instruction: systemInstruction,
-      input: promptPayload,
-      ...(input.previousInteractionId
-        ? { previous_interaction_id: input.previousInteractionId }
-        : {}),
-    });
+  const GEMINI_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-4-hydrogen',
+    'gemini-3.1-flash-lite',
+  ] as const;
 
-    const reply =
-      interaction.output_text?.trim() ||
-      'I could not generate a response right now. Please try rephrasing your question.';
+  const client = new GoogleGenAI({ apiKey: env.geminiApiKey });
+  let lastError: Error | null = null;
 
-    const recommendedListings = catalog
-      .filter((item) => reply.includes(item.id))
-      .slice(0, 4);
+  for (const model of GEMINI_MODELS) {
+    try {
+      const interaction = await client.interactions.create({
+        model,
+        system_instruction: systemInstruction,
+        input: promptPayload,
+        ...(input.previousInteractionId
+          ? { previous_interaction_id: input.previousInteractionId }
+          : {}),
+      });
 
-    return {
-      reply,
-      interactionId: interaction.id,
-      recommendedListings,
-    };
-  } catch (error) {
-    console.error('[Gemini AI Error]:', (error as Error).message);
-    throw new AppError(
-      502,
-      'Bechedaw Assistant is temporarily unable to process your request. Please try again shortly.',
-    );
+      const reply =
+        interaction.output_text?.trim() ||
+        'I could not generate a response right now. Please try rephrasing your question.';
+
+      const recommendedListings = catalog
+        .filter((item) => reply.includes(item.id))
+        .slice(0, 4);
+
+      return {
+        reply,
+        interactionId: interaction.id,
+        recommendedListings,
+      };
+    } catch (error) {
+      lastError = error as Error;
+      console.warn(`[Gemini AI Fallback] Model ${model} failed:`, lastError.message);
+    }
   }
+
+  console.error('[Gemini AI Error]: All models failed:', lastError?.message);
+  throw new AppError(
+    502,
+    'Bechedaw Assistant is temporarily unable to process your request. Please try again shortly.',
+  );
 }
