@@ -23,6 +23,7 @@ import { AppError } from './utils/appError.js';
 import { buildUserIdFilter } from './utils/objectId.js';
 
 const app: Application = express();
+app.set('trust proxy', 1);
 
 const allowedOrigins = env.clientUrl
   .split(',')
