@@ -1,6 +1,7 @@
-import express, { Application, NextFunction, Request, Response } from 'express';
+import express, { Application, NextFunction, Request, RequestHandler, Response } from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
+import type { HelmetOptions } from 'helmet';
 import morgan from 'morgan';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './config/auth.js';
@@ -30,8 +31,14 @@ const allowedOrigins = env.clientUrl
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+type HelmetCallable = (options?: Readonly<HelmetOptions>) => RequestHandler;
+const helmetMiddleware: HelmetCallable =
+  typeof (helmetModule as unknown) === 'function'
+    ? (helmetModule as unknown as HelmetCallable)
+    : (helmetModule.default as unknown as HelmetCallable);
+
 app.use(
-  helmet({
+  helmetMiddleware({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   }),
 );
