@@ -2,8 +2,9 @@
 
 Modular Express.js + TypeScript + MongoDB backend powering **Bechedaw.com** — a verified, moderated community buy-and-sell marketplace for pre-owned goods.
 
-- **Live Frontend URL:** `https://bechedaw.vercel.app` *(update with your deployed URL)*
-- **Frontend Repository:** `https://github.com/faisal-lipu/bechedaw-client`
+- **Live Frontend URL:** https://bechedaw-client.vercel.app
+- **Live API URL:** https://bechedaw-server-eight.vercel.app
+- **Frontend Repository:** https://github.com/faisal-lipu/bechedaw-client
 
 ---
 
