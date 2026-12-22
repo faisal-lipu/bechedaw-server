@@ -33,9 +33,11 @@ export async function connectToDatabase(): Promise<Db> {
   if (!connectPromise) {
     connectPromise = mongoClient
       .connect()
-      .then(async () => {
+      .then(() => {
         isConnected = true;
-        await ensureDatabaseIndexes();
+        void ensureDatabaseIndexes().catch((err) => {
+          console.warn('[Index Ensure Warning]:', (err as Error).message);
+        });
         return db;
       })
       .catch((error) => {
