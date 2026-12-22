@@ -48,7 +48,11 @@ export async function getUserDashboardAnalytics(userId: string) {
             status: 1,
             paymentStatus: 1,
             createdAt: 1,
+            listingId: '$listing._id',
             listingTitle: { $ifNull: ['$listing.title', '$listingSnapshot.title'] },
+            listingImage: {
+              $ifNull: [{ $arrayElemAt: ['$listing.images', 0] }, '$listingSnapshot.image'],
+            },
           },
         },
       ])
@@ -73,7 +77,9 @@ export async function getUserDashboardAnalytics(userId: string) {
             rating: 1,
             comment: 1,
             createdAt: 1,
+            listingId: '$listing._id',
             listingTitle: '$listing.title',
+            listingImage: { $arrayElemAt: ['$listing.images', 0] },
           },
         },
       ])
