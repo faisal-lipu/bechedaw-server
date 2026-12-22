@@ -143,22 +143,22 @@ export async function createOrder(buyerId: string, input: CreateOrderInput) {
     throw new AppError(400, 'You cannot purchase your own listing.');
   }
 
-  // Prevent purchasing a pre-owned item that already has a paid order
-  const paidOrder = await orders.findOne({
-    listingId: listingOid,
-    paymentStatus: 'paid',
-  });
+  // Run duplicate-paid and pending-order checks in parallel to minimize latency
+  const [paidOrder, existingPending] = await Promise.all([
+    orders.findOne({
+      listingId: listingOid,
+      paymentStatus: 'paid',
+    }),
+    orders.findOne({
+      listingId: listingOid,
+      buyerId,
+      status: 'pending',
+      paymentStatus: { $in: ['unpaid', 'failed'] },
+    }),
+  ]);
   if (paidOrder) {
     throw new AppError(409, 'This item has already been purchased by another buyer.');
   }
-
-  // Reuse an existing unpaid pending order by the same buyer for the same listing if present
-  const existingPending = await orders.findOne({
-    listingId: listingOid,
-    buyerId,
-    status: 'pending',
-    paymentStatus: { $in: ['unpaid', 'failed'] },
-  });
 
   const now = new Date();
   if (existingPending) {
@@ -198,12 +198,14 @@ export async function createOrder(buyerId: string, input: CreateOrderInput) {
 
   const result = await orders.insertOne(doc);
 
-  await createNotification({
+  void createNotification({
     userId: listing.sellerId,
     title: 'New Order Placed',
     message: `A buyer placed an order for "${listing.title}" (${listing.price} BDT).`,
     type: 'order',
     link: '/dashboard/seller/sales',
+  }).catch((err) => {
+    console.warn('[Order Notification Warning]:', (err as Error).message);
   });
 
   return { _id: result.insertedId, ...doc };
@@ -288,12 +290,14 @@ export async function markOrderShipped(orderId: string, sellerId: string) {
     { returnDocument: 'after' },
   );
 
-  await createNotification({
+  void createNotification({
     userId: order.buyerId,
     title: 'Order Shipped',
     message: 'Your order has been shipped by the seller. Mark it as delivered once received!',
     type: 'order',
     link: `/dashboard/user/orders/${orderId}`,
+  }).catch((err) => {
+    console.warn('[Ship Notification Warning]:', (err as Error).message);
   });
 
   return updated;
@@ -335,7 +339,7 @@ export async function markOrderDelivered(orderId: string, requester: Authenticat
     { returnDocument: 'after' },
   );
 
-  await createNotification({
+  void createNotification({
     userId: isBuyer ? order.sellerId : order.buyerId,
     title: 'Order Delivered',
     message: isBuyer
@@ -343,6 +347,8 @@ export async function markOrderDelivered(orderId: string, requester: Authenticat
       : 'The seller marked your order as delivered. You can now leave a review!',
     type: 'order',
     link: isBuyer ? '/dashboard/seller/sales' : `/dashboard/user/orders/${orderId}`,
+  }).catch((err) => {
+    console.warn('[Deliver Notification Warning]:', (err as Error).message);
   });
 
   return updated;
